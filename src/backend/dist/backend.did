@@ -1,0 +1,192 @@
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserId = principal;
+type Timestamp = int;
+type StudentProfileInput = 
+ record {
+   cgpa: float64;
+   email: text;
+   name: text;
+ };
+type StudentProfile = 
+ record {
+   cgpa: float64;
+   email: text;
+   name: text;
+   registrationDate: Timestamp;
+   userId: UserId;
+ };
+type QuestionPublic = 
+ record {
+   examId: ExamId;
+   id: QuestionId;
+   optionA: text;
+   optionB: text;
+   optionC: text;
+   optionD: text;
+   "text": text;
+ };
+type QuestionInput = 
+ record {
+   correctOption: nat;
+   examId: ExamId;
+   optionA: text;
+   optionB: text;
+   optionC: text;
+   optionD: text;
+   "text": text;
+ };
+type QuestionId = nat;
+type Question = 
+ record {
+   correctOption: nat;
+   examId: ExamId;
+   id: QuestionId;
+   optionA: text;
+   optionB: text;
+   optionC: text;
+   optionD: text;
+   "text": text;
+ };
+type InternshipInput = 
+ record {
+   companyId: CompanyId;
+   description: text;
+   requiredCGPA: float64;
+   slots: nat;
+   stipend: nat;
+   title: text;
+ };
+type InternshipId = nat;
+type Internship = 
+ record {
+   companyId: CompanyId;
+   description: text;
+   id: InternshipId;
+   requiredCGPA: float64;
+   slots: nat;
+   stipend: nat;
+   title: text;
+ };
+type ExamResult = 
+ record {
+   examId: ExamId;
+   passed: bool;
+   percentage: float64;
+   score: nat;
+   studentId: UserId;
+   submittedAt: Timestamp;
+   totalQuestions: nat;
+ };
+type ExamInput = 
+ record {
+   description: text;
+   durationMinutes: nat;
+   isActive: bool;
+   title: text;
+   totalQuestions: nat;
+ };
+type ExamId = nat;
+type Exam = 
+ record {
+   description: text;
+   durationMinutes: nat;
+   id: ExamId;
+   isActive: bool;
+   title: text;
+   totalQuestions: nat;
+ };
+type DashboardStats = 
+ record {
+   pendingApplications: nat;
+   totalInternships: nat;
+   totalStudents: nat;
+ };
+type CompanyInput = 
+ record {
+   description: text;
+   location: text;
+   name: text;
+ };
+type CompanyId = nat;
+type Company = 
+ record {
+   description: text;
+   id: CompanyId;
+   location: text;
+   name: text;
+ };
+type ApplicationStatus = 
+ variant {
+   Pending;
+   Rejected;
+   Selected;
+   Shortlisted;
+ };
+type ApplicationId = nat;
+type Application = 
+ record {
+   appliedAt: Timestamp;
+   id: ApplicationId;
+   internshipId: InternshipId;
+   status: ApplicationStatus;
+   studentId: UserId;
+ };
+type Answer = 
+ record {
+   questionId: QuestionId;
+   selectedOption: nat;
+ };
+service : {
+  _initializeAccessControl: () -> ();
+  addQuestion: (input: QuestionInput) -> (QuestionId);
+  applyForInternship: (internshipId: InternshipId) ->
+   (variant {
+      duplicate;
+      notFound;
+      ok: ApplicationId;
+    });
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  countPendingApplications: () -> (nat) query;
+  createCompany: (input: CompanyInput) -> (CompanyId);
+  createExam: (input: ExamInput) -> (ExamId);
+  createInternship: (input: InternshipInput) -> (InternshipId);
+  deleteCompany: (id: CompanyId) -> (bool);
+  deleteInternship: (id: InternshipId) -> (bool);
+  deleteQuestion: (id: QuestionId) -> (bool);
+  getCallerUserProfile: () -> (opt StudentProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getCompany: (id: CompanyId) -> (opt Company) query;
+  getDashboardStats: () -> (DashboardStats) query;
+  getExam: (id: ExamId) -> (opt Exam) query;
+  getExamDetails: (id: ExamId) -> (opt Exam) query;
+  getExamQuestions: (examId: ExamId) -> (vec QuestionPublic) query;
+  getInternship: (id: InternshipId) -> (opt Internship) query;
+  getMyExamResult: (examId: ExamId) -> (opt ExamResult) query;
+  getResultsByExam: (examId: ExamId) -> (vec ExamResult) query;
+  getUserProfile: (userId: UserId) -> (opt StudentProfile) query;
+  isCallerAdmin: () -> (bool) query;
+  listAllResults: () -> (vec ExamResult) query;
+  listApplicationsByInternship: (internshipId: InternshipId) ->
+   (vec Application) query;
+  listCompanies: () -> (vec Company) query;
+  listEligibleInternships: (cgpa: float64) -> (vec Internship) query;
+  listExamQuestions: (examId: ExamId) -> (vec Question) query;
+  listExams: () -> (vec Exam) query;
+  listInternships: () -> (vec Internship) query;
+  listMyApplications: () -> (vec Application) query;
+  listMyExamResults: () -> (vec ExamResult) query;
+  listStudentProfiles: () -> (vec StudentProfile) query;
+  saveCallerUserProfile: (input: StudentProfileInput) -> ();
+  submitExam: (examId: ExamId, answers: vec Answer) -> (ExamResult);
+  updateApplicationStatus: (applicationId: ApplicationId, status:
+   ApplicationStatus) -> (bool);
+  updateCompany: (id: CompanyId, input: CompanyInput) -> (bool);
+  updateExam: (id: ExamId, input: ExamInput) -> (bool);
+  updateInternship: (id: InternshipId, input: InternshipInput) -> (bool);
+  updateQuestion: (id: QuestionId, input: QuestionInput) -> (bool);
+}

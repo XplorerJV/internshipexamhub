@@ -1,0 +1,138 @@
+// Version: 1.0.0
+type ApplicationId__702901380 = Nat;
+type ApplicationStatus__917074394 =
+  {#Pending; #Rejected; #Selected; #Shortlisted};
+type Application__184615776 =
+  {
+    appliedAt : Timestamp__301639476;
+    id : ApplicationId__702901380;
+    internshipId : InternshipId__889363803;
+    status : ApplicationStatus__917074394;
+    studentId : UserId__158757552
+  };
+type CompanyId__78853864 = Nat;
+type Company__50448692 =
+  {
+    description : Text;
+    id : CompanyId__78853864;
+    location : Text;
+    name : Text
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type ExamId__379139927 = Nat;
+type ExamResult__911915475 =
+  {
+    examId : ExamId__379139927;
+    passed : Bool;
+    percentage : Float;
+    score : Nat;
+    studentId : UserId__158757552;
+    submittedAt : Timestamp__301639476;
+    totalQuestions : Nat
+  };
+type Exam__281711060 =
+  {
+    description : Text;
+    durationMinutes : Nat;
+    id : ExamId__379139927;
+    isActive : Bool;
+    title : Text;
+    totalQuestions : Nat
+  };
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type InternshipId__889363803 = Nat;
+type Internship__452936995 =
+  {
+    companyId : CompanyId__78853864;
+    description : Text;
+    id : InternshipId__889363803;
+    requiredCGPA : Float;
+    slots : Nat;
+    stipend : Nat;
+    title : Text
+  };
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type QuestionId__77764146 = Nat;
+type Question__114713781 =
+  {
+    correctOption : Nat;
+    examId : ExamId__379139927;
+    id : QuestionId__77764146;
+    optionA : Text;
+    optionB : Text;
+    optionC : Text;
+    optionD : Text;
+    text : Text
+  };
+type StudentProfile__499678722 =
+  {
+    cgpa : Float;
+    email : Text;
+    name : Text;
+    registrationDate : Timestamp__301639476;
+    userId : UserId__158757552
+  };
+type Timestamp__301639476 = Int;
+type UserId__158757552 = Principal;
+type UserRole__1073662873 = {#admin; #guest; #user};
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1073662873>
+    };
+  stable applications :
+    {
+      var root :
+        Node__46230540<ApplicationId__702901380, Application__184615776>;
+      var size : Nat__490723111
+    };
+  stable companies :
+    {
+      var root : Node__46230540<CompanyId__78853864, Company__50448692>;
+      var size : Nat__490723111
+    };
+  stable exams :
+    {
+      var root : Node__46230540<ExamId__379139927, Exam__281711060>;
+      var size : Nat__490723111
+    };
+  stable internships :
+    {
+      var root :
+        Node__46230540<InternshipId__889363803, Internship__452936995>;
+      var size : Nat__490723111
+    };
+  stable var nextApplicationId : Nat;
+  stable var nextCompanyId : Nat;
+  stable var nextExamId : Nat;
+  stable var nextInternshipId : Nat;
+  stable var nextQuestionId : Nat;
+  stable profiles :
+    {
+      var root : Node__46230540<UserId__158757552, StudentProfile__499678722>;
+      var size : Nat__490723111
+    };
+  stable questions :
+    {
+      var root : Node__46230540<QuestionId__77764146, Question__114713781>;
+      var size : Nat__490723111
+    };
+  stable results :
+    {
+      var root :
+        Node__46230540<(UserId__158757552, ExamId__379139927),
+                        ExamResult__911915475>;
+      var size : Nat__490723111
+    }
+};
